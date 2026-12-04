@@ -57,10 +57,14 @@ def _AS_STRUCT(value: str) -> dict[Any, Any] | list[Any]:
     return json.loads(value)
 
 
-def _AS_CONTACTS(value: str) -> list[str | tuple[str, ...]]:
-    # JSON has no tuples, but Peering Manager expects each contact to be either
-    # an address string or an (address, name) tuple, so convert inner lists.
-    return [tuple(c) if isinstance(c, list) else c for c in json.loads(value)]
+def _AS_CONTACTS(value: str) -> list[tuple[str, str]]:
+    # JSON has no tuples, but Peering Manager expects (address, name) tuples
+    contacts = json.loads(value)
+    if not all(isinstance(c, list) and len(c) == 2 for c in contacts):
+        raise ValueError(
+            'EMAIL_CC_CONTACTS must be a JSON list of ["address", "name"] pairs'
+        )
+    return [tuple(c) for c in contacts]
 
 
 # This is a list of valid fully-qualified domain names (FQDNs) for this server.
